@@ -1,4 +1,3 @@
-from email import message
 from typing import Any
 
 from chorus.dispatch.exchange import ExchangeMessage, tell
