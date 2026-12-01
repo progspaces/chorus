@@ -176,4 +176,7 @@ cython_debug/
 # for macs
 .DS_Store/audit/
 .DS_Store
+<<<<<<< HEAD
 **/.DS_Store
+=======
+>>>>>>> 7d21c7d9fd576c21934b5acd288a33dc833203fd
