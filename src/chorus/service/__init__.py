@@ -1,4 +1,5 @@
 from .dispatcher import Dispatcher as Dispatcher
+from .dispatcher import spawn_service as spawn_service
 from .exchange import ExchangeMessage as ExchangeMessage
 from .exchange import Message as Message
 from .exchange import ask as ask
@@ -8,4 +9,3 @@ from .messages import Error as Error
 from .messages import Kill as Kill
 from .messages import Success as Success
 from .proxy import Proxy as Proxy
-from .service import spawn_service as spawn_service

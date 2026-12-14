@@ -2,9 +2,9 @@ import logging
 from typing import Any
 
 from chorus.actor import receive
-from chorus.actor.api import spawn
+from chorus.actor.api import me, spawn
 from chorus.actor.system import ActorID
-from chorus.service.exchange import ExchangeMessage, tell
+from chorus.service.exchange import ExchangeMessage
 from chorus.service.messages import Call, Error, Kill, Success
 from chorus.service.proxy import Proxy
 
@@ -21,17 +21,17 @@ class Dispatcher:
         method = getattr(handler, msg.name)
         return method(*msg.args, **msg.kwargs)
 
-    def _handle_call(self, msg: Call) -> None:
-        def reply(reply: ExchangeMessage) -> None:
-            if msg.reply:
-                reply.exchange_id = msg.exchange_id
-                tell(msg.sender, reply)
-
+    def _handle_call(self, call: Call) -> None:
         try:
-            result = self._dispatch(msg)
-            reply(Success(result))
+            result = self._dispatch(call)
+            msg: ExchangeMessage = Success(result)
         except Exception as reason:
-            reply(Error(reason))
+            msg = Error(reason)
+        finally:
+            if call.should_reply:
+                call.reply(msg)
+            else:
+                logger.error(f"Actor {me()} hit exception when handling {msg}.")
 
     def _process_mailbox(self, block: bool = False) -> bool:
         while True:
@@ -58,6 +58,9 @@ def make_proxies(actor_id: ActorID, handlers: dict[int, object]) -> tuple[Proxy,
 
 
 def spawn_service(*handlers: object) -> Proxy | tuple[Proxy, ...]:
+    if len(handlers) == 0:
+        raise ValueError("A service number have > 0 handlers.")
+
     dispatcher = Dispatcher(list(handlers))
 
     def actor_func() -> None:

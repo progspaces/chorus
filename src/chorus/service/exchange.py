@@ -15,7 +15,11 @@ class Message:
 
 @dataclass
 class ExchangeMessage(Message):
-    exchange_id: int = field(init=False)
+    exchange_id: int | None = field(default=None, init=False)
+
+    def reply(self, message: "ExchangeMessage") -> None:
+        message.exchange_id = self.exchange_id
+        tell(self.sender, message)
 
 
 def make_exchange_id() -> int:

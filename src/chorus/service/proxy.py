@@ -17,8 +17,8 @@ class Teller:
                 name=name,
                 args=args,
                 kwargs=kwargs,
-                handler_id=self.handle_id,
-                reply=False,
+                handler_id=self.handler_id,
+                should_reply=False,
             )
             tell(self.target_id, message)
 
@@ -36,8 +36,8 @@ class Asker:
                 name=name,
                 args=args,
                 kwargs=kwargs,
-                handler_id=self.handle_id,
-                reply=True,
+                handler_id=self.handler_id,
+                should_reply=True,
             )
             response = ask(self.target_id, request)
             match response:

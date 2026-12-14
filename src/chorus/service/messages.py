@@ -10,7 +10,7 @@ class Call(ExchangeMessage):
     name: str
     args: tuple[Any, ...] = ()
     kwargs: dict[str, Any] = field(default_factory=dict)
-    reply: bool = False
+    should_reply: bool = False
 
 
 @dataclass
