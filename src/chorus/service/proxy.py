@@ -14,11 +14,7 @@ class Teller:
     def __getattr__(self, name: str) -> Any:
         def missing(*args: Any, **kwargs: Any) -> Any:
             message = Call(
-                name=name,
-                args=args,
-                kwargs=kwargs,
-                handler_id=self.handler_id,
-                should_reply=False,
+                name=name, args=args, kwargs=kwargs, handler_id=self.handler_id
             )
             tell(self.target_id, message)
 
@@ -33,11 +29,7 @@ class Asker:
     def __getattr__(self, name: str) -> Any:
         def missing(*args: Any, **kwargs: Any) -> Any:
             request = Call(
-                name=name,
-                args=args,
-                kwargs=kwargs,
-                handler_id=self.handler_id,
-                should_reply=True,
+                name=name, args=args, kwargs=kwargs, handler_id=self.handler_id
             )
             response = ask(self.target_id, request)
             match response:

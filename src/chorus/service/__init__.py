@@ -1,6 +1,5 @@
 from .dispatcher import Dispatcher as Dispatcher
 from .dispatcher import spawn_service as spawn_service
-from .exchange import ExchangeMessage as ExchangeMessage
 from .exchange import Message as Message
 from .exchange import ask as ask
 from .exchange import tell as tell

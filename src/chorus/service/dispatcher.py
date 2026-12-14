@@ -2,9 +2,8 @@ import logging
 from typing import Any
 
 from chorus.actor import receive
-from chorus.actor.api import me, spawn
+from chorus.actor.api import spawn
 from chorus.actor.system import ActorID
-from chorus.service.exchange import ExchangeMessage
 from chorus.service.messages import Call, Error, Kill, Success
 from chorus.service.proxy import Proxy
 
@@ -14,7 +13,6 @@ logger = logging.getLogger(__name__)
 class Dispatcher:
     def __init__(self, handlers: list[object]) -> None:
         self.handlers = dict(enumerate(handlers))
-        self.running = False
 
     def _dispatch(self, msg: Call) -> Any:
         handler = self.handlers[msg.handler_id]
@@ -24,14 +22,14 @@ class Dispatcher:
     def _handle_call(self, call: Call) -> None:
         try:
             result = self._dispatch(call)
-            msg: ExchangeMessage = Success(result)
         except Exception as reason:
-            msg = Error(reason)
-        finally:
-            if call.should_reply:
-                call.reply(msg)
+            if call.expects_reply:
+                call.reply(Error(reason))
             else:
-                logger.error(f"Actor {me()} hit exception when handling {msg}.")
+                logger.exception(f"Failed to handle {call.name}")
+        else:
+            if call.expects_reply:
+                call.reply(Success(result))
 
     def _process_mailbox(self, block: bool = False) -> bool:
         while True:
@@ -48,8 +46,8 @@ class Dispatcher:
     def loop(self) -> None:
         self._process_mailbox(block=True)
 
-    def process_pending(self) -> None:
-        self._process_mailbox(block=False)
+    def process_pending(self) -> bool:
+        return self._process_mailbox(block=False)
 
 
 def make_proxies(actor_id: ActorID, handlers: dict[int, object]) -> tuple[Proxy, ...]:

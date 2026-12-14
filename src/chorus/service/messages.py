@@ -1,25 +1,24 @@
 from dataclasses import dataclass, field
 from typing import Any
 
-from .exchange import ExchangeMessage, Message
+from .exchange import Message
 
 
 @dataclass
-class Call(ExchangeMessage):
+class Call(Message):
     handler_id: int
     name: str
     args: tuple[Any, ...] = ()
     kwargs: dict[str, Any] = field(default_factory=dict)
-    should_reply: bool = False
 
 
 @dataclass
-class Success(ExchangeMessage):
+class Success(Message):
     result: Any
 
 
 @dataclass
-class Error(ExchangeMessage):
+class Error(Message):
     reason: Any
 
 

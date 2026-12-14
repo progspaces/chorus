@@ -1,16 +1,16 @@
 from dataclasses import dataclass
 
-from chorus import ExchangeMessage, Message, ask, receive, spawn, tell
+from chorus import Message, ask, receive, spawn, tell
 from chorus.actor.system import ActorSystem
 
 
 @dataclass
-class Echo(ExchangeMessage):
+class Echo(Message):
     text: str
 
 
 @dataclass
-class Echoed(ExchangeMessage):
+class Echoed(Message):
     text: str
 
 

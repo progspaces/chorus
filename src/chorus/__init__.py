@@ -11,7 +11,6 @@ from .actor import terminate as terminate
 from .service import Call as Call
 from .service import Dispatcher as Dispatcher
 from .service import Error as Error
-from .service import ExchangeMessage as ExchangeMessage
 from .service import Kill as Kill
 from .service import Message as Message
 from .service import Proxy as Proxy
