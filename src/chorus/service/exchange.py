@@ -4,8 +4,7 @@ from copy import copy
 from dataclasses import dataclass, field
 from typing import Any
 
-from chorus.actor.api import me, receive, send
-from chorus.actor.system import ActorID
+from chorus.actor import ActorID, me, receive, send
 
 logger = logging.getLogger(__name__)
 

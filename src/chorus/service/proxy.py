@@ -1,6 +1,6 @@
 from typing import Any
 
-from chorus.actor.system import ActorID
+from chorus.actor import ActorID
 
 from .exchange import ask, tell
 from .messages import Call, Error, Kill, Success

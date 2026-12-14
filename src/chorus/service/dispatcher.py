@@ -1,11 +1,10 @@
 import logging
 from typing import Any
 
-from chorus.actor import receive
-from chorus.actor.api import spawn
-from chorus.actor.system import ActorID
-from chorus.service.messages import Call, Error, Kill, Success
-from chorus.service.proxy import Proxy
+from chorus.actor import ActorID, receive, spawn
+
+from .messages import Call, Error, Kill, Success
+from .proxy import Proxy
 
 logger = logging.getLogger(__name__)
 
