@@ -184,6 +184,7 @@ class ActorSystem:
             raise SystemError("PyThreadState_SetAsyncExc failed")
 
     def __enter__(self) -> Self:
+        # TODO: make sure that we are not inside another context
         actor = self.next_actor()
         thread_context.actor = actor
         actor.thread_id = threading.get_ident()

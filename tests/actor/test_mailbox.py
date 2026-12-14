@@ -4,10 +4,10 @@ from typing import Any
 
 import pytest
 
-from chorus import Mailbox
+from chorus.actor.mailbox import Mailbox
 
 
-def test_get_ordered():
+def test_get_ordered() -> None:
     mailbox = Mailbox()
 
     # add some stuff
@@ -23,7 +23,7 @@ def test_get_ordered():
     assert msg2 == "there", "Second message should be there."
 
 
-def test_selective_get():
+def test_selective_get() -> None:
     mailbox = Mailbox()
 
     # add four numbers
@@ -43,10 +43,10 @@ def test_selective_get():
     assert message == "three", "Expected message to be three."
 
 
-def test_nonblocking():
+def test_nonblocking() -> None:
     mailbox = Mailbox()
 
-    def hello():
+    def hello() -> None:
         mailbox.put("hello")
 
     timer = Timer(1, hello)
@@ -63,10 +63,10 @@ def test_nonblocking():
     assert second_message == "hello", "Second message should be hello."
 
 
-def test_timeout():
+def test_timeout() -> None:
     mailbox = Mailbox()
 
-    def hello():
+    def hello() -> None:
         mailbox.put("hello")
 
     timer = Timer(2, hello)
