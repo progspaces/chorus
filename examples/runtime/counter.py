@@ -1,5 +1,5 @@
 from chorus import me, receive, send, spawn
-from chorus.runtime.system import ActorSystem
+from chorus.actor.system import ActorSystem
 
 
 def counter(n: int):

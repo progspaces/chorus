@@ -9,7 +9,7 @@ from chorus import (
     spawn_service,
     tell,
 )
-from chorus.runtime.system import ActorSystem
+from chorus.actor.system import ActorSystem
 
 
 @dataclass

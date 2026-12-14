@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from chorus import ExchangeMessage, Message, ask, receive, spawn, tell
-from chorus.runtime.system import ActorSystem
+from chorus.actor.system import ActorSystem
 
 
 @dataclass

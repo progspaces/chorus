@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from chorus import spawn_service
-from chorus.runtime.system import ActorSystem
+from chorus.actor.system import ActorSystem
 
 
 @dataclass

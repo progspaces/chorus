@@ -2,8 +2,8 @@ import itertools
 from dataclasses import dataclass, field
 from typing import Any
 
-from chorus.runtime.api import me, receive, send
-from chorus.runtime.system import ActorID
+from chorus.actor.api import me, receive, send
+from chorus.actor.system import ActorID
 
 next_exchange_id = itertools.count(1)
 

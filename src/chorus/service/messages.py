@@ -6,6 +6,7 @@ from .exchange import ExchangeMessage, Message
 
 @dataclass
 class Call(ExchangeMessage):
+    handler_id: int
     name: str
     args: tuple[Any, ...] = ()
     kwargs: dict[str, Any] = field(default_factory=dict)
