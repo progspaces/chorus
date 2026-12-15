@@ -24,6 +24,7 @@ module-name = "chorus"
 [dependency-groups]
 dev = [
     "codespell>=2.4.3",
+    "coverage>=7.18.0",
     "matplotlib>=3.11.2",
     "mypy>=2.4.0",
     "pytest>=9.1.1",
@@ -49,38 +50,38 @@ indent-style = "space"
 [tool.ruff.lint]
 extend-select = [
     # Recommended Ruff defaults from pydevtools.com
-    "F",        # Pyflakes rules
-    "W",        # PyCodeStyle warnings
-    "E",        # PyCodeStyle errors
-    "I",        # Sort imports properly
-    "UP",       # Warn if certain things can changed due to newer Python versions
-    "C4",       # Catch incorrect use of comprehensions, dict, list, etc
-    "FA",       # Enforce from __future__ import annotations
-    "ISC",      # Good use of string concatenation
-    "ICN",      # Use common import conventions
-    "RET",      # Good return practices
-    "SIM",      # Common simplification rules
-    "TID",      # Some good import practices
-    "TC",       # Enforce importing certain types in a TYPE_CHECKING block
-    "PTH",      # Use pathlib instead of os.path
-    "TD",       # Be diligent with TODO comments
-    "NPY",      # Some numpy-specific things
-    "FURB",     # Suggest more idiomatic Python patterns
+    "F",    # Pyflakes rules
+    "W",    # PyCodeStyle warnings
+    "E",    # PyCodeStyle errors
+    "I",    # Sort imports properly
+    "UP",   # Warn if certain things can changed due to newer Python versions
+    "C4",   # Catch incorrect use of comprehensions, dict, list, etc
+    "FA",   # Enforce from __future__ import annotations
+    "ISC",  # Good use of string concatenation
+    "ICN",  # Use common import conventions
+    "RET",  # Good return practices
+    "SIM",  # Common simplification rules
+    "TID",  # Some good import practices
+    "TC",   # Enforce importing certain types in a TYPE_CHECKING block
+    "PTH",  # Use pathlib instead of os.path
+    "TD",   # Be diligent with TODO comments
+    "NPY",  # Some numpy-specific things
+    "FURB", # Suggest more idiomatic Python patterns
 
     # Some additional rules
-    "A",        # flake8-builtins
-    "B",        # flake8-bugbear
-    "N",        # pep8-naming
-    "D",        # pydocstyle
-    "S",        # flake8-bandit
-    "T20",      # flake8-print
-    "PT",       # flake8-pytest-style
+    "A",   # flake8-builtins
+    "B",   # flake8-bugbear
+    "N",   # pep8-naming
+    "D",   # pydocstyle
+    "S",   # flake8-bandit
+    "T20", # flake8-print
+    "PT",  # flake8-pytest-style
 ]
 ignore = [
-    "D1",     # Missing docstrings
-    "S101",   # Use of assert
-    "TD002",  # Missing author in TODO
-    "TD003",  # Missing issue link in TODO
+    "D1",    # Missing docstrings
+    "S101",  # Use of assert
+    "TD002", # Missing author in TODO
+    "TD003", # Missing issue link in TODO
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -89,3 +90,10 @@ ignore = [
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
+
+[tool.coverage.run]
+source = ["src/chorus"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true

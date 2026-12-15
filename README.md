@@ -94,3 +94,9 @@ uv run examples/dispatch/proxy_counter.py
 ## License
 
 This project is licensed under the [MIT licence](./LICENSE).
+
+## Test coverage
+To run the test coverage tooling, do the following:
+```bash
+uv run coverage run -m pytest tests/actor
+```
