@@ -1,23 +1,22 @@
 from dataclasses import dataclass
 
-from chorus import spawn_service
-from chorus.actor.system import ActorSystem
+from chorus import ActorSystem, Kill, spawn_service, tell
 
 
 @dataclass
 class Counter:
     n: int
 
-    def increment(self):
+    def increment(self) -> None:
         self.n = self.n + 1
 
-    def get(self):
+    def get(self) -> int:
         return self.n
 
 
-def main():
+def main() -> None:
     # spawn the counter actor
-    counter = spawn_service(Counter(n=0))
+    (counter,) = spawn_service(Counter(n=0))
 
     try:
         # increment the counter 3 times
@@ -29,7 +28,7 @@ def main():
         count = counter.ask.get()
         print(count)
     finally:
-        counter.kill()
+        tell(counter.id, Kill())
 
 
 if __name__ == "__main__":

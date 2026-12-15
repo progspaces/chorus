@@ -4,7 +4,7 @@ from copy import copy
 from dataclasses import dataclass, field
 from typing import Any
 
-from chorus.actor import ActorID, me, receive, send
+from chorus.actor import ActorID, ActorNotFoundError, me, receive, send
 
 logger = logging.getLogger(__name__)
 
@@ -17,30 +17,33 @@ class Message:
     expects_reply: bool = field(default=False, init=False)
     exchange_id: int | None = field(default=None, init=False)
 
-    def reply(self, message: "Message") -> None:
-        if not self.expects_reply or not self.exchange_id:
+    def reply(self, message: "Message") -> bool:
+        if not self.expects_reply or self.exchange_id is None:
             logger.error(
-                f"Actor: {me()} cannot reply when self.expects_reply or self.exchange_id missing."
+                (
+                    f"Actor: {me()} cannot reply when self.expects_reply or",
+                    "self.exchange_id missing.",
+                )
             )
-            return
+            return False
 
         message = copy(message)
         message.sender = me()
         message.expects_reply = False
         message.exchange_id = self.exchange_id
-        send(self.sender, message)
+        return send(self.sender, message)
 
 
 def new_exchange_id() -> int:
     return next(next_exchange_id)
 
 
-def tell(actor_id: ActorID, message: Message) -> None:
+def tell(actor_id: ActorID, message: Message) -> bool:
     message = copy(message)
     message.sender = me()
     message.expects_reply = False
     message.exchange_id = None
-    send(actor_id, message)
+    return send(actor_id, message)
 
 
 def ask(actor_id: ActorID, request: Message, timeout: float | None = None) -> Message:
@@ -48,7 +51,9 @@ def ask(actor_id: ActorID, request: Message, timeout: float | None = None) -> Me
     request.sender = me()
     request.expects_reply = True
     request.exchange_id = new_exchange_id()
-    send(actor_id, request)
+
+    if not send(actor_id, request):
+        raise ActorNotFoundError(actor_id)
 
     def match_id(msg: Any) -> bool:
         return (

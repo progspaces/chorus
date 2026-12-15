@@ -19,21 +19,21 @@ class Stop(Message):
     pass
 
 
-def echo():
+def echo() -> None:
     while True:
         match receive():
             case Echo() as request:
                 response = Echoed(request.text)
-                response.exchange_id = request.exchange_id
-                tell(request.sender, response)
+                request.reply(response)
             case Stop():
                 return
 
 
-def main():
+def main() -> None:
     echo_id = spawn(echo)
     try:
         response = ask(echo_id, Echo("hello"), timeout=2)
+        assert isinstance(response, Echoed), "Echo should return an Echoed."
         print(f"received: {response.text}")
     finally:
         tell(echo_id, Stop())

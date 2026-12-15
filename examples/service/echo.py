@@ -1,6 +1,6 @@
 from typing import Any
 
-from chorus import ActorSystem, spawn_service
+from chorus import ActorSystem, Kill, spawn_service, tell
 
 
 class EchoHandler:
@@ -8,13 +8,13 @@ class EchoHandler:
         return message
 
 
-def main():
-    proxy = spawn_service(EchoHandler())
+def main() -> None:
+    (proxy,) = spawn_service(EchoHandler())
     try:
         result = proxy.ask.echo("hello")
         print(result)  # 'hello'
     finally:
-        proxy.kill()
+        tell(proxy.id, Kill())
 
 
 if __name__ == "__main__":

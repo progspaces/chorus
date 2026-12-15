@@ -9,24 +9,48 @@ from typing import Any
 EMPTY = object()
 
 
+class MailboxClosedError(Exception):
+    pass
+
+
 class Mailbox:
-    """Mailbox implements a queue of messages used for each actor."""
+    """Mailbox implements a queue of messages used for each actor.
+
+    Mailboxes have two states: open and closed. Depending on the state, the
+    mailbox will behave differently. Open means that the messages are delivered
+    and are avalible. Closed means that no more messages can be delivered to the
+    mailbox but ones that have been remain available. The closure of mailboxes
+    is used to gracefully shutdown the actor system.
+    """
 
     def __init__(self) -> None:
         self.messages: deque[Any] = deque()
         self.condition = Condition()
+        self.is_closed = False
 
     def put(self, message: Any) -> None:
         """Add a message to the mailbox.
 
-        This operation does not block.
+        This operation does not block. Is the mailbox is closed it will throw a
+        mailbo
 
         Args:
-            message (Any): A value to use as a message.
+            message: A value to use as a message.
+
+        Raises:
+            MailboxClosedErrorError is the mailbox is closed.
         """
         with self.condition:
+            if self.is_closed:
+                raise MailboxClosedError()
+
             self.messages.append(message)  # add new ones to the back
             self.condition.notify()  # notify threads that are waiting
+
+    def close(self) -> None:
+        with self.condition:
+            self.is_closed = True
+            self.condition.notify_all()
 
     def get(
         self,
@@ -83,6 +107,9 @@ class Mailbox:
         # while there are no message
         with self.condition:
             while (message := get_next_message()) is EMPTY:
+                if self.is_closed:
+                    raise MailboxClosedError()
+
                 if not block:
                     # if there is no messages are we are not blocking
                     message = None

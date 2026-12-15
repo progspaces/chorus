@@ -54,7 +54,7 @@ def make_proxies(actor_id: ActorID, handlers: dict[int, object]) -> tuple[Proxy,
     return tuple(proxies)
 
 
-def spawn_service(*handlers: object) -> Proxy | tuple[Proxy, ...]:
+def spawn_service(*handlers: object) -> tuple[Proxy, ...]:
     if len(handlers) == 0:
         raise ValueError("A service number have > 0 handlers.")
 
@@ -65,4 +65,4 @@ def spawn_service(*handlers: object) -> Proxy | tuple[Proxy, ...]:
 
     actor_id = spawn(actor_func)
     proxies = make_proxies(actor_id, dispatcher.handlers)
-    return tuple(proxies) if len(proxies) > 1 else proxies[0]
+    return tuple(proxies)

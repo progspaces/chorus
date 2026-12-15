@@ -4,7 +4,7 @@
 from chorus import ActorID, ActorSystem, me, receive, send
 
 
-def pong():
+def pong() -> None:
     match receive():
         case ("ping", ping_id):
             print("Pong: Got Ping. Replying...")
@@ -16,7 +16,7 @@ def pong():
             print("Pong: unknown message received.")
 
 
-def ping(n: int, pong_id: ActorID):
+def ping(n: int, pong_id: ActorID) -> None:
     if n <= 0:
         send(pong_id, "stop")
         print("Ping: Game over!")
@@ -30,7 +30,7 @@ def ping(n: int, pong_id: ActorID):
                 print("Ping: unknown message received.")
 
 
-def main():
+def main() -> None:
     system = ActorSystem()
     pong_id = system.start(pong)
     ping_id = system.start(ping, 3, pong_id)

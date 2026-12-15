@@ -3,7 +3,7 @@ from typing import Any
 from chorus.actor import ActorID
 
 from .exchange import ask, tell
-from .messages import Call, Error, Kill, Success
+from .messages import Call, Error, Success
 
 
 class Teller:
@@ -12,11 +12,11 @@ class Teller:
         self.target_id = target_id
 
     def __getattr__(self, name: str) -> Any:
-        def missing(*args: Any, **kwargs: Any) -> Any:
+        def missing(*args: Any, **kwargs: Any) -> bool:
             message = Call(
                 name=name, args=args, kwargs=kwargs, handler_id=self.handler_id
             )
-            tell(self.target_id, message)
+            return tell(self.target_id, message)
 
         return missing
 
@@ -59,5 +59,6 @@ class Proxy:
     def ask(self) -> Asker:
         return self.asker
 
-    def kill(self) -> None:
-        tell(self.actor_id, Kill())
+    @property
+    def id(self) -> ActorID:
+        return self.actor_id

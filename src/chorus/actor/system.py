@@ -4,12 +4,10 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Self
+from types import TracebackType
+from typing import Self
 
-from .mailbox import Mailbox
-
-if TYPE_CHECKING:
-    from types import TracebackType
+from .mailbox import Mailbox, MailboxClosedError
 
 logger = logging.getLogger(__name__)
 
@@ -56,9 +54,10 @@ class ActorRecord:
     """
 
     actor_id: ActorID
-    system: ActorSystem
+    system: "ActorSystem"
     mailbox: Mailbox = field(default_factory=Mailbox)
     thread_id: int | None = None
+    thread: threading.Thread | None = None
 
 
 class ThreadContext(threading.local):
@@ -98,7 +97,7 @@ class ActorSystem:
         self.next_id = itertools.count(0)
         self.actors: dict[ActorID, ActorRecord] = {}
 
-    def next_actor(self) -> ActorRecord:
+    def _next_actor(self) -> ActorRecord:
         """Creates and returns a new actor with an unused ActorID.
 
         Returns:
@@ -127,14 +126,14 @@ class ActorSystem:
         Returns:
             The actor id object, used to send messages to the actor.
         """
-        actor = self.next_actor()
+        actor = self._next_actor()
 
         def run_actor() -> None:
 
             set_local_actor(actor)
             try:
                 target(*args, **kwargs)
-            except ActorTerminationError:
+            except (ActorTerminationError, MailboxClosedError):
                 logger.info(f"Actor {actor.actor_id} terminated successfully.")
             finally:
                 del thread_context.actor
@@ -142,6 +141,7 @@ class ActorSystem:
 
         # initialise the thread to target the run_actor function
         thread = threading.Thread(target=run_actor)
+        actor.thread = thread
 
         try:
             # start the thread
@@ -166,6 +166,9 @@ class ActorSystem:
     def terminate(self, actor_id: ActorID) -> None:
         actor = self.get_actor_record(actor_id)
 
+        # close the mailbox (this unblocks any recieves)
+        actor.mailbox.close()
+
         if actor.thread_id is None:
             # thread has not started, so no action needed
             return
@@ -181,9 +184,29 @@ class ActorSystem:
             ctypes.pythonapi.PyThreadState_SetAsyncExc(thread_id, None)
             raise SystemError("PyThreadState_SetAsyncExc failed")
 
+    def shutdown(self) -> None:
+        """Request termination of all owned actors and wait for them."""
+        current = threading.current_thread()
+
+        actors = [
+            actor
+            for actor in self.actors.copy().values()
+            if actor.thread is not None and actor.thread is not current
+        ]
+
+        for actor in actors:
+            try:  # noqa: SIM105
+                self.terminate(actor.actor_id)
+            except ActorNotFoundError:
+                pass  # already finished.
+
+        for actor in actors:
+            if actor.thread is not None:
+                actor.thread.join()
+
     def __enter__(self) -> Self:
         # TODO: make sure that we are not inside another context
-        actor = self.next_actor()
+        actor = self._next_actor()
         thread_context.actor = actor
         actor.thread_id = threading.get_ident()
         return self
